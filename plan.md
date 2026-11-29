@@ -13,7 +13,10 @@ what just broke and takes it.
 
 ## Requirements
 
-- **R1** New incidents appear live at the top of the list, newest first.
+- **R1** The list is newest first and holds still while it is on screen: new incidents do not move it. A
+  "N new" bar (`new-bar`) counts the incidents that came in; a click on it brings them in at the top.
+  (Changed by product after SCHED-4511: a new row on top moved the list under the pointer and an Ack hit the
+  wrong incident.)
 - **R2** Each incident row has an **Ack** button. Ack sends the ack (`api.ack(id)`) and marks the row acked.
 - **R3** Show a loader until incidents load.
 - **R4** The board refreshes itself every 2 seconds while open.
@@ -32,6 +35,7 @@ what just broke and takes it.
 | `ack` | the Ack button in a row |
 | `acked` | the acked mark in a row |
 | `build-sha` | the sha in the footer |
+| `new-bar` | the "N new" bar that brings new incidents in on click |
 
 ## Done
 

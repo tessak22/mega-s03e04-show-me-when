@@ -6,6 +6,7 @@ const loader = document.querySelector('[data-testid="loader"]');
 const empty = document.querySelector('[data-testid="empty"]');
 const errorBox = document.querySelector('.error');
 const updated = document.querySelector('.updated');
+const newBar = document.querySelector('[data-testid="new-bar"]');
 
 const rows = new Map(); // id -> <li>
 const acked = new Set(); // ids acked from this board
@@ -76,13 +77,27 @@ function render(incidents) {
   list.hidden = sorted.length === 0;
 }
 
+// Product's decision (after SCHED-4511): the list holds still while it is on screen. New incidents wait
+// behind a "N new" bar; a click on the bar brings them in. Nothing moves under the pointer on its own.
+let latest = null; // the newest answer from the API, not yet on screen
+function holdOrShow(incidents) {
+  latest = incidents;
+  if (rows.size === 0) { render(incidents); hideBar(); return; } // nothing on screen to move
+  const fresh = incidents.filter((i) => !rows.has(i.id)).length;
+  if (fresh === 0) { hideBar(); return; }
+  newBar.textContent = `${fresh} new incident${fresh === 1 ? '' : 's'} · show`;
+  newBar.hidden = false;
+}
+function hideBar() { newBar.hidden = true; newBar.textContent = ''; }
+newBar.addEventListener('click', () => { if (latest) render(latest); hideBar(); });
+
 let busy = false;
 async function refresh() {
   if (busy) return;
   busy = true;
   try {
     const page = await fetchIncidents();
-    render(page.incidents);
+    holdOrShow(page.incidents);
     loader.hidden = true; // R3: gone once incidents are on screen
     showError('');
     updated.textContent = `updated ${new Date(page.updatedAt ?? Date.now()).toLocaleTimeString()}`;
